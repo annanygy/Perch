@@ -1,0 +1,6 @@
+build/
+/Archives.noindex/
+node_modules/
+Release/*.app/
+Release/*.zip
+.DS_Store

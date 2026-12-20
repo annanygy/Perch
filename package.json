@@ -1,0 +1,19 @@
+{
+  "name": "perch-habitat",
+  "version": "1.9.4",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash Tools/build.sh",
+    "check": "tsc --noEmit && node --experimental-strip-types --test Tests/*.test.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "typescript": "5.9.3",
+    "esbuild": "0.25.12"
+  }
+}
