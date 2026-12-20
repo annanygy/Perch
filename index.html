@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#132f2b">
+<meta name="description" content="在林间看一只实时绘制的紫喉宝石蜂鸟。轻触投喂，邀请它访花，旋转镜头观察每一片飞羽。">
+<meta property="og:image" content="https://annanygy.github.io/Perch/dawn.jpg">
+<title>栖羽 Perch · 林间观察窗</title>
+<link rel="icon" href="mark.svg">
+<style>:root {
+  color-scheme: dark;
+  --paper: #f5f8e9;
+  --leaf: #bde9c1;
+  --ink: #132f2b;
+  --line: #f2ffe12c;
+  --glass: rgba(16, 38, 34, 0.79);
+  --side: clamp(20px, 3.2vw, 68px);
+  --top: max(env(safe-area-inset-top), clamp(18px, 3.5vh, 44px));
+  --base: calc(env(safe-area-inset-bottom) + clamp(24px, 4.8vh, 60px));
+  --book: Georgia, 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
+  font:
+    15px/1.45 'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--paper);
+  background: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+main,
+#forest,
+#loading {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  background: var(--ink) url(dawn.jpg) center/cover;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: none;
+}
+#forest {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  opacity: 0;
+}
+#forest:active {
+  cursor: grabbing;
+}
+main {
+  background: linear-gradient(#01161163, transparent 21%, transparent 72%, #061e1a88);
+  pointer-events: none;
+  text-shadow: 0 1px 6px #08211ba8;
+}
+body:not(.ready) main {
+  visibility: hidden;
+}
+.ready #forest {
+  opacity: 1;
+}
+button,
+a {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  border: 0;
+  background: none;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-width: 42px;
+  min-height: 42px;
+  border-radius: 14px;
+  padding: 0 11px;
+  transition:
+    background 0.16s,
+    color 0.16s;
+  text-shadow: inherit;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+}
+button[aria-pressed='true'],
+button[aria-expanded='true'] {
+  transition: none;
+}
+button:active {
+  background: #ffffff32;
+}
+@media (hover: hover) {
+  button:hover {
+    background: #ffffff1f;
+  }
+}
+svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+header,
+.brand,
+.tools,
+.corner,
+.head,
+.live,
+.links,
+nav {
+  display: flex;
+  align-items: center;
+}
+header,
+.head {
+  justify-content: space-between;
+}
+header {
+  position: absolute;
+  top: var(--top);
+  left: var(--side);
+  right: var(--side);
+}
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+.brand {
+  gap: 10px;
+}
+h1 {
+  font: 600 29px var(--book);
+  letter-spacing: 0.07em;
+}
+i {
+  font: italic 15px var(--book);
+}
+.brand i {
+  font-size: 22px;
+  align-self: center;
+  opacity: 0.88;
+  padding-top: 4px;
+}
+.tools,
+.corner,
+#panel,
+nav,
+#show,
+#message {
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow:
+    0 6px 30px #03181124,
+    inset 0 1px #ffffff08;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px;
+  pointer-events: auto;
+  text-shadow: none;
+}
+.tools,
+.corner {
+  padding: 2px;
+  background: #0b241e77;
+}
+.tools button,
+.corner button,
+#show,
+.head button {
+  border-radius: 50%;
+  padding: 0;
+}
+#light {
+  border-radius: 22px;
+  padding: 0 15px;
+  font-size: 14px;
+}
+#light svg {
+  color: #ffdf9c;
+}
+#light:after {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  margin: -3px 0 0 2px;
+}
+.identity,
+.corner,
+.controls,
+#show {
+  position: absolute;
+  bottom: var(--base);
+}
+.identity {
+  left: var(--side);
+  display: grid;
+  gap: 2px;
+}
+.live {
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.09em;
+  margin-bottom: 4px;
+}
+.live b {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--leaf);
+  box-shadow: 0 0 9px #bcffac80;
+}
+.identity strong {
+  font: 500 23px var(--book);
+  letter-spacing: 0.07em;
+}
+.identity i {
+  opacity: 0.85;
+}
+.corner,
+#show {
+  right: var(--side);
+}
+.controls,
+#message {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+nav {
+  padding: 6px 9px;
+  border-radius: 26px;
+  gap: 2px;
+}
+nav button {
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+  width: clamp(59px, 5vw, 78px);
+  height: 61px;
+  border-radius: 17px;
+}
+nav svg {
+  width: 23px;
+  height: 23px;
+}
+nav button:nth-child(-n + 3) svg {
+  color: var(--leaf);
+}
+nav .sep {
+  width: 1px;
+  background: var(--line);
+  height: 32px;
+  margin: 0 7px;
+}
+#hint {
+  font-size: 13px;
+  margin-bottom: 13px;
+  letter-spacing: 0.045em;
+  transition: opacity 0.4s;
+}
+#message {
+  position: absolute;
+  top: calc(var(--top) + 58px);
+  padding: 9px 19px;
+  max-width: 88%;
+  width: max-content;
+  pointer-events: none;
+  font-size: 14px;
+}
+#message:empty {
+  display: none;
+}
+#panel {
+  position: absolute;
+  bottom: calc(var(--base) + 88px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(378px, 94vw);
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: calc(100% - var(--top) - var(--base) - 108px);
+  scrollbar-width: thin;
+  padding: 12px 19px 20px;
+  background: #102a26f0;
+}
+#panel[data-page='light'] {
+  top: calc(var(--top) + 56px);
+  bottom: auto;
+  right: var(--side);
+  left: auto;
+  transform: none;
+  width: min(300px, 92vw);
+}
+#panel[data-page='help'] {
+  right: var(--side);
+  left: auto;
+  transform: none;
+  bottom: calc(var(--base) + 56px);
+}
+.head {
+  margin: 0 -7px 10px 0;
+}
+h2 {
+  font: 600 20px var(--book);
+  letter-spacing: 0.05em;
+}
+#content {
+  font-size: 14px;
+}
+#content p {
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+.grid {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid button,
+select {
+  background: #ffffff0c;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+  padding: 0 4px;
+  font-size: 14px;
+}
+.grid button:hover {
+  border-color: var(--leaf);
+}
+.grid button[aria-pressed='true'],
+button[aria-expanded='true'],
+nav button[aria-pressed='true'] {
+  background: var(--leaf);
+  color: var(--ink);
+}
+nav button[aria-pressed='true'] svg,
+nav button[aria-expanded='true'] svg,
+#light[aria-expanded='true'] svg {
+  color: inherit;
+}
+label,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+}
+select {
+  color: inherit;
+  font: inherit;
+  height: 34px;
+  min-width: 100px;
+  padding-left: 10px;
+  background: #213e37;
+}
+input {
+  accent-color: var(--leaf);
+  cursor: pointer;
+  max-width: 60%;
+  height: 20px;
+  min-width: 20px;
+}
+.colors {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+.colors button {
+  font-size: 12px;
+  flex-direction: column;
+  padding: 5px 3px;
+  min-width: 0;
+  flex: 1;
+  gap: 6px;
+}
+.colors b {
+  background: var(--c);
+  height: 23px;
+  width: 23px;
+  box-shadow:
+    inset 0 2px 6px #fffc,
+    inset 0 -7px 10px #0006;
+  border-radius: 50%;
+}
+.colors [aria-pressed='true'] b {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  margin: 15px 0;
+  font-size: 13px;
+}
+dd {
+  color: var(--leaf);
+  text-align: right;
+}
+.credits,
+.readout {
+  font-size: 12px;
+  opacity: 0.8;
+}
+.readout {
+  margin-top: 12px;
+  text-align: center;
+}
+.links {
+  gap: 18px;
+  justify-content: center;
+  pointer-events: auto;
+  font-size: 14px;
+}
+a {
+  color: var(--leaf);
+  text-underline-offset: 4px;
+}
+#loading {
+  background: #061d19a8;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 15px;
+  padding: 24px;
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+}
+#loading strong {
+  font: 500 23px var(--book);
+  letter-spacing: 0.06em;
+}
+#loading .links {
+  position: absolute;
+  bottom: var(--base);
+}
+#loading button {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0 20px;
+}
+#show {
+  opacity: 0.52;
+}
+#show:hover,
+#show:focus {
+  opacity: 1;
+}
+@media (max-width: 940px) {
+  .identity {
+    bottom: auto;
+    top: calc(var(--top) + 60px);
+  }
+  .identity strong,
+  .identity i {
+    display: none;
+  }
+  .corner {
+    bottom: var(--base);
+  }
+}
+@media (max-width: 700px) {
+  :root {
+    --side: 14px;
+    --base: calc(16px + env(safe-area-inset-bottom));
+  }
+  .brand {
+    gap: 5px;
+  }
+  .brand img {
+    width: 32px;
+    height: 32px;
+  }
+  h1 {
+    font-size: 23px;
+  }
+  .brand i {
+    display: none;
+  }
+  .tools button,
+  .corner button {
+    min-width: 39px;
+    min-height: 40px;
+  }
+  #light {
+    padding: 0 10px;
+    gap: 5px;
+    font-size: 13px;
+  }
+  .identity,
+  .corner {
+    top: calc(var(--top) + 55px);
+    bottom: auto;
+  }
+  .identity {
+    left: 20px;
+  }
+  .corner {
+    flex-direction: column;
+    gap: 2px;
+  }
+  nav {
+    width: min(96vw, 420px);
+    padding: 4px;
+    gap: 0;
+  }
+  nav button {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: 57px;
+    font-size: 12px;
+    padding: 0;
+  }
+  nav .sep {
+    margin: 0 3px;
+  }
+  #hint {
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  #panel,
+  #panel[data-page='help'],
+  #panel[data-page='light'] {
+    inset: auto auto calc(var(--base) + 76px) 50%;
+    transform: translateX(-50%);
+    padding: 10px 14px 15px;
+  }
+  #message {
+    top: calc(var(--top) + 104px);
+    max-width: 72%;
+  }
+}
+@media (max-height: 530px) {
+  :root {
+    --top: 8px;
+    --base: 9px;
+    --side: max(env(safe-area-inset-left), 14px);
+  }
+  .identity,
+  .brand i,
+  #hint {
+    display: none;
+  }
+  .brand img {
+    width: 34px;
+    height: 34px;
+  }
+  nav {
+    padding: 3px 6px;
+    gap: 0;
+  }
+  nav button {
+    width: 51px;
+    height: 47px;
+    gap: 2px;
+    font-size: 11px;
+  }
+  nav svg {
+    width: 19px;
+    height: 19px;
+  }
+  #panel,
+  #panel[data-page='light'],
+  #panel[data-page='help'] {
+    max-height: calc(100% - 86px);
+    inset: auto auto 70px 50%;
+    transform: translateX(-50%);
+  }
+  .corner {
+    top: 62px;
+    bottom: auto;
+    flex-direction: column;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+/* Keep the long tail clear on a wide display. Narrow screens need the full branch width. */
+@media (min-width: 941px) and (min-height: 600px) {
+  .controls {
+    bottom: 50%;
+    left: var(--side);
+    transform: translateY(50%);
+  }
+  nav {
+    flex-direction: column;
+    border-radius: 33px;
+    padding: 8px 5px;
+    background: rgba(13, 37, 31, 0.65);
+  }
+  nav button {
+    width: 54px;
+    height: clamp(55px, 7.3vh, 68px);
+  }
+  nav .sep {
+    height: 1px;
+    width: 30px;
+    margin: 6px 0;
+  }
+  .identity {
+    left: auto;
+    right: var(--side);
+    text-align: right;
+  }
+  .live {
+    justify-content: flex-end;
+  }
+  .corner {
+    right: auto;
+    left: var(--side);
+  }
+  #panel:not([data-page='light']) {
+    bottom: 50%;
+    transform: translateY(50%);
+    left: calc(var(--side) + 78px);
+    width: min(350px, 32vw);
+    max-height: calc(100% - var(--top) - var(--base) - 125px);
+  }
+  #hint {
+    position: absolute;
+    white-space: nowrap;
+    left: calc(50vw - var(--side));
+    transform: translateX(-50%);
+    top: calc(50% + 50vh - var(--base) - 10px);
+  }
+}
+@media (min-width: 701px) and (max-width: 940px) {
+  .corner {
+    top: calc(var(--top) + 60px);
+    bottom: auto;
+  }
+}
+@media (max-width: 360px) {
+  .brand img {
+    display: none;
+  }
+  .tools button,
+  .corner button {
+    min-width: 37px;
+  }
+}
+</style>
+<script defer src="app.js?v=972ab42f8a99" data-bundle="habitat.js?v=4f10fbfc9251" id="boot"></script>
+</head>
+<body>
+<canvas id="forest" aria-label="紫喉宝石蜂鸟。点蜂鸟投喂，点花邀请吸蜜，拖动旋转，滚轮或双指缩放。"></canvas>
+<main>
+  <header>
+    <div class="brand"><img src="mark.svg" width="44" height="44" alt=""><h1>栖羽</h1><i>Perch</i></div>
+    <div class="tools">
+      <button data-open="light" id="light" aria-label="切换光线"></button>
+      <button data-id="pause" aria-label="暂停" title="暂停 (P)"></button>
+      <button data-id="home" aria-label="复位镜头" title="复位镜头 (0)"></button>
+      <button data-id="full" aria-label="全屏" title="全屏"></button>
+    </div>
+  </header>
+  <div class="identity">
+    <div class="live"><b></b><output id="behavior">林间观察</output></div>
+    <strong>紫喉宝石蜂鸟</strong>
+    <i lang="la">Lampornis calolaemus</i>
+  </div>
+  <div id="message" role="status"></div>
+  <div class="controls">
+    <div id="hint">轻点蜂鸟投喂 · 拖动旋转 · 滚轮缩放</div>
+    <nav aria-label="场景控制">
+      <button data-act="feed">投喂</button>
+      <button data-act="sip">吸蜜</button>
+      <button data-act="demo">演示</button>
+      <span class="sep"></span>
+      <button data-open="actions">动作</button>
+      <button data-open="study">观察</button>
+      <button data-open="settings">设置</button>
+    </nav>
+  </div>
+  <div class="corner">
+    <button data-id="hide" aria-label="隐藏界面" title="隐藏界面 (H)"></button>
+    <button data-open="help" aria-label="操作指南与下载" title="操作指南与下载"></button>
+  </div>
+  <section id="panel" aria-labelledby="heading" hidden>
+    <div class="head"><h2 id="heading"></h2><button data-id="close" aria-label="关闭"></button></div>
+    <div id="content"></div>
+  </section>
+</main>
+<button id="show" data-id="show" aria-label="显示界面" hidden></button>
+<div id="loading" role="status">
+  <img alt="" src="mark.svg" width="56" height="56">
+  <strong>正在载入林间场景</strong>
+  <p>首次打开需要下载约 9 MB</p>
+  <div class="links"><a href="https://github.com/annanygy/Perch">GitHub</a><a href="https://github.com/annanygy/Perch/releases/latest">下载 Mac 版</a><a href="licenses.txt">许可</a></div>
+  <noscript>请启用 JavaScript 和 WebGL 2 来体验实时场景。</noscript>
+</div>
+<template id="help">
+  <p>点蜂鸟附近引来小飞虫，点一朵开放的花邀请它吸蜜。花蜜需要时间补充。入夜后它会休息，可以切换到日光再互动。</p>
+  <p>拖动旋转，滚轮或双指缩放。按 P 暂停后仍可转动镜头，观察定格的飞羽。</p>
+  <dl>
+    <dt>暂停 / 复位 / 隐藏界面</dt><dd>P　0　H</dd>
+    <dt>演示 / 飞离 / 抖羽</dt><dd>D　F　R</dd>
+    <dt>实景 / 骨骼 / 羽毛 / 吸蜜目标</dt><dd>1　S　V　I</dd>
+    <dt>线框 / 头部线框</dt><dd>W　2</dd>
+  </dl>
+  <p>设置、投喂和生态记录仅保存在当前浏览器，和桌面版分开。切换到后台时自动暂停。</p>
+  <p class="credits">栖羽 1.9.4（构建 39） · ygy<br>基于 Theo Tillberg 的 Feather 和 Three.js。原创软件按 PolyForm Noncommercial 1.0.0 提供。</p>
+  <div class="links"><a href="https://github.com/annanygy/Perch" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/annanygy/Perch/releases/latest" target="_blank" rel="noopener">下载 Mac 版</a><a href="licenses.txt" target="_blank" rel="noopener">来源与许可</a></div>
+</template>
+</body>
+</html>
