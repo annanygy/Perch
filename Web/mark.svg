@@ -1,0 +1,6 @@
+<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <g transform="translate(100 100) scale(-1 -1)" fill="#f5f8e9">
+    <path fill-rule="evenodd" d="M0 60 30 57C36 67 43 66 48 63S54 56 59 55C67 78 81 83 96 93C93 68 80 51 65 42L85 13 72 17 71 8 55 30C38 33 36 43 29 52ZM35 57a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/>
+    <path d="M54 64C47 76 48 82 47 94Q59 83 63 73Z"/>
+  </g>
+</svg>

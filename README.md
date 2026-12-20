@@ -2,11 +2,19 @@
 
 一只住在 Mac 桌面上的紫喉宝石蜂鸟。它会追着飞虫转头，在花前悬停，偶尔飞出画面。入夜后，花朵收拢，萤火虫在枝叶间亮起来。
 
+**[在浏览器里体验栖羽](https://annanygy.github.io/Perch/)**　·　[下载 Mac 版](https://github.com/annanygy/Perch/releases/latest)
+
 ![晨光中，紫喉宝石蜂鸟停在花枝上](Previews/dawn.jpg)
 
 **Apple 芯片 · macOS 14 或更高版本**　｜　[安装](#安装) · [互动](#互动) · [从源码构建](#从源码构建) · [商业授权](COMMERCIAL.md) · [更新记录](CHANGELOG.md)
 
 Perch is a quiet, real-time hummingbird wallpaper for Apple silicon Macs. It runs offline. [Source available for noncommercial use](LICENSE).
+
+## 网页体验
+
+[打开林间观察窗](https://annanygy.github.io/Perch/)，无需安装。点蜂鸟投喂，点花邀请吸蜜。拖动旋转，滚轮或双指缩放。点「演示」看一轮动作，或暂停后在「观察」中查看骨骼与羽毛。问号按钮里有操作指南。
+
+网页版需要支持 WebGL 2 的浏览器。默认从晨光开始，可切换到随本地时间变化的光线。设置、熟悉度和投喂记录保存在当前浏览器，与 Mac 版分开。桌面壁纸、多显示器和窗口遮挡休眠由 Mac 版提供。
 
 ## 安装
 
@@ -54,6 +62,15 @@ open build/candidate/栖羽.app
 - [Sources](Sources) 管理桌面窗口、菜单和输入。[Habitat/main.ts](Habitat/main.ts) 在 WKWebView 中驱动行为与 Three.js 场景。
 - [飞行动力学](Docs/飞行动力学.md)介绍翼拍和悬停的估算方法。蜂鸟的动作经过艺术调整，模型参数含工程近似。
 - [Tools](Tools) 负责构建、模型适配和查表校准。[Tests](Tests) 包含回归测试，Results 仅保留测试读取的历史样本。
+
+### 单独运行网页版
+
+安装上述 npm 依赖后执行以下命令，然后访问 [本地观察窗](http://127.0.0.1:8080/)。[网页宿主](Web) 与 Mac 版共用同一份场景源码和打包工具，网页构建无需 Swift。
+
+```sh
+node Web/build.mjs
+python3 -m http.server 8080 --bind 127.0.0.1 --directory build/web
+```
 
 ## 来源与许可
 
