@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
+  <!-- The live desktop occupies (100,35)–(1100,660), under the glass lip. -->
+  <defs>
+    <linearGradient id="glass" x2="0.9" y2="0.45">
+      <stop stop-color="#181b20"/>
+      <stop offset=".3" stop-color="#0c0e11"/>
+      <stop offset=".8" stop-color="#030407"/>
+      <stop offset="1" stop-color="#0a0b0e"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="1" y2=".32">
+      <stop stop-color="#abb2b6"/>
+      <stop offset=".06" stop-color="#50565e"/>
+      <stop offset=".32" stop-color="#8d959e"/>
+      <stop offset=".77" stop-color="#41454c"/>
+      <stop offset=".93" stop-color="#898e94"/>
+      <stop offset="1" stop-color="#474d57"/>
+    </linearGradient>
+    <radialGradient id="lens" cx=".42" cy=".31">
+      <stop stop-color="#2b4251"/>
+      <stop offset=".56" stop-color="#0f1527"/>
+      <stop offset="1" stop-color="#000107"/>
+    </radialGradient>
+    <linearGradient id="alloy">
+      <stop stop-color="#51555c"/>
+      <stop offset=".006" stop-color="#c5cbd0"/>
+      <stop offset=".015" stop-color="#eff1f3"/>
+      <stop offset=".03" stop-color="#acb2ba"/>
+      <stop offset=".072" stop-color="#646972"/>
+      <stop offset=".14" stop-color="#9da2aa"/>
+      <stop offset=".36" stop-color="#b6bbc0"/>
+      <stop offset=".62" stop-color="#9b9fa4"/>
+      <stop offset=".86" stop-color="#888c94"/>
+      <stop offset=".925" stop-color="#545962"/>
+      <stop offset=".982" stop-color="#c0c4cb"/>
+      <stop offset=".993" stop-color="#e2e5e8"/>
+      <stop offset="1" stop-color="#52565e"/>
+    </linearGradient>
+    <linearGradient id="curve" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".25"/>
+      <stop offset=".08" stop-color="#fff" stop-opacity=".03"/>
+      <stop offset=".4" stop-color="#111724" stop-opacity=".08"/>
+      <stop offset=".58" stop-color="#090e16" stop-opacity=".18"/>
+      <stop offset=".76" stop-color="#020811" stop-opacity=".44"/>
+      <stop offset=".94" stop-color="#01050a" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#000206" stop-opacity=".96"/>
+    </linearGradient>
+    <linearGradient id="grip">
+      <stop stop-color="#9ca0a5"/>
+      <stop offset=".015" stop-color="#363a43"/>
+      <stop offset=".07" stop-color="#60646d"/>
+      <stop offset=".25" stop-color="#828790"/>
+      <stop offset=".7" stop-color="#787c85"/>
+      <stop offset=".94" stop-color="#585b64"/>
+      <stop offset=".985" stop-color="#393c43"/>
+      <stop offset="1" stop-color="#d5d7d9"/>
+    </linearGradient>
+    <radialGradient id="shadow">
+      <stop stop-color="#000" stop-opacity=".94"/>
+      <stop offset=".72" stop-color="#000" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="reflection">
+      <stop stop-color="#c3ced9" stop-opacity=".15"/>
+      <stop offset="1" stop-color="#a4b0bf" stop-opacity="0"/>
+    </radialGradient>
+    <path id="lid" d="M83 688V49Q83 18 114 18H1086Q1117 18 1117 49V688Z"/>
+    <path id="base" d="M10 688H1190V696C1190 708 1178 715 1160 715H40C22 715 10 708 10 696Z"/>
+    <path id="slot" d="M508 688H692C691 695 686 698 678 698H522C514 698 509 695 508 688Z"/>
+    <path id="foot" d="M70 712H141L139 718Q138 720 133 720H78Q73 720 72 718Z" fill="#101116"/>
+  </defs>
+
+  <!-- A soft, narrow contact shadow on the page's own background. -->
+  <ellipse cx="600" cy="733" rx="596" ry="25" fill="url(#reflection)"/>
+  <ellipse cx="600" cy="718" rx="600" ry="14" fill="url(#shadow)"/>
+  <use href="#foot"/>
+  <use href="#foot" x="989"/>
+
+  <use href="#lid" stroke="url(#rim)" stroke-width="4"/>
+  <use href="#lid" stroke="#303237" stroke-width="1.8"/>
+  <path fill="url(#glass)" fill-rule="evenodd"
+        d="M83 688V49Q83 18 114 18H1086Q1117 18 1117 49V688Z
+           M101 656V51Q101 36 116 36H552Q556 36 556 40V50Q556 58 564 58H636Q644 58 644 50V40Q644 36 648 36H1084Q1099 36 1099 51V656Q1099 659 1096 659H104Q101 659 101 656Z"/>
+  <circle cx="600" cy="43" r="5.2" fill="#020204" stroke="#1b1d23"/>
+  <circle cx="600" cy="43" r="3.1" fill="url(#lens)"/>
+  <circle cx="599" cy="42.3" r=".65" fill="#7696aa" opacity=".7"/>
+
+  <!-- Hinge, machined front edge and the recess for opening the lid. -->
+  <path d="M88 682H1112V688H88Z" fill="#070709"/>
+  <path d="M10 688L82 684H1118L1190 688Z" fill="url(#alloy)"/>
+  <path d="M82 684H1118L1098 687H102Z" fill="#090b10"/>
+  <use href="#base" fill="url(#alloy)"/>
+  <use href="#base" fill="url(#curve)"/>
+  <use href="#slot" fill="url(#grip)" stroke="#e6e8eb" stroke-opacity=".43" stroke-width=".9"/>
+  <path d="M11 688H508M692 688H1189" stroke="#eff4fa" stroke-opacity=".78"/>
+</svg>

@@ -3,11 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#132f2b">
-<meta name="description" content="在林间看一只实时绘制的紫喉宝石蜂鸟。轻触投喂，邀请它访花，旋转镜头观察每一片飞羽。">
-<meta property="og:image" content="https://annanygy.github.io/Perch/dawn.jpg">
-<title>栖羽 Perch · 林间观察窗</title>
+<meta name="theme-color" content="#102823">
+<meta name="description" content="栖羽是一款 Mac 动态壁纸。从晨光到月夜，陪一只紫喉宝石蜂鸟度过一天。点花、投喂，或打开观察窗，看看每一片羽毛。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="栖羽 Perch · 让自然，栖于日常。">
+<meta property="og:description" content="栖羽是一款 Mac 动态壁纸。从晨光到月夜，陪一只紫喉宝石蜂鸟度过一天。点花、投喂，或打开观察窗，看看每一片羽毛。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="栖羽 Perch · 让自然，栖于日常。">
+<meta name="twitter:description" content="栖羽是一款 Mac 动态壁纸。从晨光到月夜，陪一只紫喉宝石蜂鸟度过一天。点花、投喂，或打开观察窗，看看每一片羽毛。">
+<meta name="twitter:image" content="https://annanygy.github.io/Perch/sunrise.jpg">
+<meta property="og:image" content="https://annanygy.github.io/Perch/sunrise.jpg">
+<title>栖羽 Perch · 让自然，栖于日常。</title>
 <link rel="icon" href="mark.svg">
+<link rel="preload" href="sunrise.jpg" as="image" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" href="sunrise-tall.jpg" as="image" media="(max-aspect-ratio: 1/1)">
 <style>:root {
   color-scheme: dark;
   --paper: #f5f8e9;
@@ -32,38 +41,35 @@
 [hidden] {
   display: none !important;
 }
-body,
-main,
-#forest,
-#loading {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  overflow: hidden;
-}
 body {
-  background: var(--ink) url(dawn.jpg) center/cover;
+  margin: 0;
+  background: #06141b;
   user-select: none;
   -webkit-user-select: none;
-  overscroll-behavior: none;
-}
-#forest {
-  width: 100%;
-  height: 100%;
-  touch-action: none;
-  cursor: grab;
-  opacity: 0;
-}
-#forest:active {
-  cursor: grabbing;
 }
 main {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
   background: linear-gradient(#01161163, transparent 21%, transparent 72%, #061e1a88);
   pointer-events: none;
   text-shadow: 0 1px 6px #08211ba8;
 }
-body:not(.ready) main {
-  visibility: hidden;
+#forest {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .75s ease;
+  touch-action: pan-y pinch-zoom;
+}
+.observing #forest {
+  touch-action: none;
+  cursor: grab;
+}
+.observing #forest:active {
+  cursor: grabbing;
 }
 .ready #forest {
   opacity: 1;
@@ -120,7 +126,6 @@ svg {
   flex: none;
 }
 header,
-.brand,
 .tools,
 .corner,
 .head,
@@ -147,21 +152,17 @@ dl,
 dd {
   margin: 0;
 }
-.brand {
-  gap: 10px;
-}
-h1 {
-  font: 600 29px var(--book);
-  letter-spacing: 0.07em;
+#back {
+  pointer-events: auto;
+  font-size: 14px;
+  border-radius: 22px;
+  padding: 0 15px;
+  color: var(--paper);
+  border: 1px solid #fff4;
+  background: #0b241e77;
 }
 i {
   font: italic 15px var(--book);
-}
-.brand i {
-  font-size: 22px;
-  align-self: center;
-  opacity: 0.88;
-  padding-top: 4px;
 }
 .tools,
 .corner,
@@ -213,7 +214,7 @@ nav,
 .corner,
 .controls,
 #show {
-  position: absolute;
+  position: fixed;
   bottom: var(--base);
 }
 .identity {
@@ -284,7 +285,7 @@ nav .sep {
   transition: opacity 0.4s;
 }
 #message {
-  position: absolute;
+  position: fixed;
   top: calc(var(--top) + 58px);
   padding: 9px 19px;
   max-width: 88%;
@@ -444,30 +445,6 @@ a {
   color: var(--leaf);
   text-underline-offset: 4px;
 }
-#loading {
-  background: #061d19a8;
-  display: grid;
-  align-content: center;
-  justify-items: center;
-  text-align: center;
-  gap: 15px;
-  padding: 24px;
-  backdrop-filter: blur(13px);
-  -webkit-backdrop-filter: blur(13px);
-}
-#loading strong {
-  font: 500 23px var(--book);
-  letter-spacing: 0.06em;
-}
-#loading .links {
-  position: absolute;
-  bottom: var(--base);
-}
-#loading button {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 0 20px;
-}
 #show {
   opacity: 0.52;
 }
@@ -493,19 +470,7 @@ a {
     --side: 14px;
     --base: calc(16px + env(safe-area-inset-bottom));
   }
-  .brand {
-    gap: 5px;
-  }
-  .brand img {
-    width: 32px;
-    height: 32px;
-  }
-  h1 {
-    font-size: 23px;
-  }
-  .brand i {
-    display: none;
-  }
+  #back { font-size: 13px; padding: 0 10px; gap: 4px; }
   .tools button,
   .corner button {
     min-width: 39px;
@@ -567,13 +532,8 @@ a {
     --side: max(env(safe-area-inset-left), 14px);
   }
   .identity,
-  .brand i,
   #hint {
     display: none;
-  }
-  .brand img {
-    width: 34px;
-    height: 34px;
   }
   nav {
     padding: 3px 6px;
@@ -663,22 +623,609 @@ a {
   }
 }
 @media (max-width: 360px) {
-  .brand img {
-    display: none;
-  }
+  #back { padding: 0 8px; }
+  #back svg { display: none; }
   .tools button,
   .corner button {
     min-width: 37px;
   }
 }
+#content .light-note {
+  margin: 14px 0 0;
+  color: #d2e3da;
+  font-size: 13px;
+}
+
+/* The forest and its glass stay mounted through the entire visit. */
+:root {
+  --ivory: #fffaeb;
+  --edge: max(env(safe-area-inset-left), 4.3vw);
+  --head: max(env(safe-area-inset-top), clamp(22px, 5vh, 68px));
+  --foot: max(env(safe-area-inset-bottom), clamp(16px, 4vh, 56px));
+}
+html { scrollbar-width: none; }
+html::-webkit-scrollbar { display: none; }
+html.observing { overflow: hidden; overscroll-behavior: none; }
+.story-on::after { content: ''; display: block; height: calc(100dvh + 440svh); }
+#stage, #story, .story-on .chapter {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+#stage {
+  background: radial-gradient(ellipse 64% 72% at 49% 34%, #1e3944, #09161e 62%, #050c10);
+}
+#screen, #world, #glass, #desktop, #posters, #posters div {
+  position: absolute;
+  inset: 0;
+}
+#glass { overflow: hidden; }
+#world { background: #3c5949; }
+#posters div {
+  background-position: center;
+  background-size: cover;
+}
+#posters div:not(:first-child) { opacity: 0; }
+.morning, body:not(.story-on) #dawn { background-image: url(sunrise.jpg); }
+.glint, body:not(.story-on) #glint { background-image: url(close.jpg); }
+.bloom, body:not(.story-on) #bloom { background-image: url(flower.jpg); }
+.dusk, body:not(.story-on) #dusk { background-image: url(amber.jpg); }
+.moon, body:not(.story-on) #home { background-image: url(blue.jpg); }
+@media (orientation: portrait) {
+  .morning, body:not(.story-on) #dawn { background-image: url(sunrise-tall.jpg); }
+  .glint, body:not(.story-on) #glint { background-image: url(close-tall.jpg); }
+  .bloom, body:not(.story-on) #bloom { background-image: url(flower-tall.jpg); }
+  .dusk, body:not(.story-on) #dusk { background-image: url(amber-tall.jpg); }
+  .moon, body:not(.story-on) #home { background-image: url(blue-tall.jpg); }
+}
+#notebook, #desktop {
+  visibility: hidden;
+  pointer-events: none;
+}
+#notebook {
+  position: absolute;
+  width: 120%;
+  height: 121.6%;
+  top: -5.6%;
+  left: -10%;
+}
+#desktop { container-type: inline-size; }
+.menubar {
+  height: 4.1%;
+  padding: 0 1.4%;
+  gap: 1.45%;
+  display: flex;
+  align-items: center;
+  color: #fff;
+  background: #0719298c;
+  font: 500 1.35cqw/1 'PingFang SC', sans-serif;
+}
+.menubar img { width: 1.9%; }
+.menubar svg { margin-left: auto; width: 7.5%; height: 70%; }
+.dock {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: .62cqw;
+  padding: .55cqw .64cqw;
+  border-radius: 1.35cqw;
+  background: #cad7ef3b;
+  border: .085cqw solid #dfe8ff44;
+}
+.dock i, .dock img {
+  display: block;
+  width: 3.2cqw;
+  height: 3.2cqw;
+  border-radius: .75cqw;
+  box-shadow: 0 .08cqw .2cqw #0004;
+  background: linear-gradient(90deg,#409eff 50%,#b6e2ff 50%);
+}
+.dock i:nth-child(2) { background: radial-gradient(circle,#f8ffff 11%,#47bdff 12%,#0a79d8 62%,#fff 64%); }
+.dock i:nth-child(3) { background: radial-gradient(ellipse 37% 30%,#fff 95%,transparent),linear-gradient(#72ee7e,#13bb4d); }
+.dock i:nth-child(4) { background: linear-gradient(29deg,transparent 52%,#fff 53% 57%,transparent 58%),linear-gradient(117deg,#b7e697 43%,white 44% 50%,#479edc 51%); }
+.dock i:nth-child(5) { background: conic-gradient(#f7aa14,#8dd944,#24caf5,#8471de,#ff6773,#f7aa14); border: .25cqw solid white; }
+.dock i:nth-child(6) { background: linear-gradient(#ff606b 26%,#fff 27%); }
+.dock img { padding: .35cqw; background: #0d412e; }
+.dock i:last-child { background: repeating-radial-gradient(#222f38,#adbac7 17%,#515963 23%); }
+
+/* Typeset for the negative space to the left of the branch, then for the
+   canopy above it. The chapter line itself stays a single unbroken string. */
+:root {
+  --gold:#f5deac;
+  --edge:max(env(safe-area-inset-left),4.45vw);
+  --head:max(env(safe-area-inset-top),clamp(16px,4.5svh,54px));
+  --foot:max(env(safe-area-inset-bottom),clamp(16px,4.1svh,54px));
+  --book:'Songti SC','STSong','Noto Serif CJK SC','Source Han Serif SC',serif;
+}
+#story {
+  color:var(--ivory);
+  text-shadow:0 1px 14px #00191060;
+  pointer-events:none;
+  --shade:1;
+}
+#story::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  opacity:var(--shade);
+  background:linear-gradient(90deg,#031813a6,rgba(3,24,19,.33) 26%,transparent 47%),
+    linear-gradient(0deg,#021c1a96,transparent 22%,transparent 82%,#0216155e);
+}
+#story a,#story button {
+  color:inherit;
+  text-decoration:none;
+  text-shadow:inherit;
+  pointer-events:auto;
+  cursor:pointer;
+  border-radius:0;
+  padding:0;
+  background:none;
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  gap:.65em;
+  white-space:nowrap;
+}
+#story a:focus-visible,#story button:focus-visible {
+  outline:2px solid var(--gold);
+  outline-offset:4px;
+}
+.topline,#transport {
+  position:absolute;
+  left:var(--edge);
+  right:max(var(--edge),env(safe-area-inset-right));
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  z-index:2;
+  font-size:clamp(14px,1.05vw,18px);
+  letter-spacing:.06em;
+}
+.topline { top:var(--head); }
+#story .quiet-download {
+  margin-left:auto;
+  margin-right:clamp(20px,2.2vw,42px);
+  font-size:.93em;
+  opacity:.82;
+}
+@media (max-width:940px), (orientation:portrait) {
+  #story .quiet-download { display:none; }
+}
+#story #begin {
+  font:600 clamp(24px,2vw,38px)/1.05 var(--book);
+  letter-spacing:.16em;gap:.47em;
+}
+#begin img { width:1.53em;height:auto; }
+#story #enter,#story #retry {
+  border:1px solid #fffaeb82;
+  border-radius:3em;
+  padding:.4em 1.3em;
+  background:#08201b32;
+  gap:.9em;
+  transition:border-color .25s,background .25s;
+}
+#enter svg { width:1.06em;height:1.06em; }
+.verse {
+  position:absolute;
+  left:6.55vw;
+  top:47%;
+  transform:translateY(-50%);
+}
+.number {
+  color:var(--gold);
+  display:flex;
+  gap:.76em;
+  align-items:center;
+  margin-bottom:clamp(17px,3vh,42px);
+  font:500 clamp(15px,1.21vw,25px)/1.3 var(--book);
+  letter-spacing:.24em;
+}
+.number span {
+  display:inline-flex;
+  align-items:center;
+  gap:.86em;
+  font:italic 1.14em/1 Georgia,serif;
+  letter-spacing:.035em;
+}
+.number span::after {
+  content:'';
+  width:2em;
+  height:1px;
+  background:currentColor;
+  opacity:.78;
+}
+.line {
+  font:500 clamp(20px,min(3.96vw,7vh),96px)/1.48 var(--book);
+  letter-spacing:.063em;
+  white-space:nowrap;
+  margin:0;
+}
+.line span { display:block; }
+.note {
+  margin-top:clamp(12px,2vh,24px);
+  font-size:clamp(12px,1vw,18px);
+  letter-spacing:.1em;
+  color:var(--paper);
+  opacity:.76;
+}
+.offer { display:flex;gap:1.8em;margin-top:clamp(12px,2.4vh,28px);font-size:clamp(14px,1.05vw,20px); }
+.offer button { letter-spacing:.04em; }
+.offer svg { width:1.4em;height:1.4em;stroke-width:1.4;color:var(--gold); }
+#transport { bottom:var(--foot); }
+#story #film { gap:.85em;letter-spacing:.08em; }
+#film svg { width:2.4em;height:2.4em;stroke-width:1.1; }
+#film path { fill:currentColor;stroke:none; }
+#film[aria-pressed=true] .play,#film[aria-pressed=false] .stop { display:none; }
+#story #next { position:absolute;left:50%;transform:translateX(-50%);width:44px;justify-content:center; }
+#next svg { height:26px;stroke-width:1.28; }
+@keyframes drift-down {
+  0%,100% { transform:translateY(-2px);opacity:.68; }
+  50% { transform:translateY(3px);opacity:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  body[data-chapter="0"] #story:not([data-still]) #next svg { animation:drift-down 3.6s ease-in-out infinite; }
+}
+#waypoints { display:flex;gap:clamp(8px,1.8vw,43px); }
+#waypoints a {
+  position:relative;
+  justify-content:center;
+  letter-spacing:.12em;
+  min-width:34px;
+  opacity:.73;
+  transition:opacity .25s;
+}
+#waypoints a[aria-current],#waypoints a:hover { opacity:1; }
+#waypoints a[aria-current]::after {
+  content:'';
+  position:absolute;
+  left:0;right:.1em;bottom:.2em;
+  height:1px;
+  background:currentColor;
+}
+.ending { position:absolute;top:66.5%;width:100%;text-align:center;text-shadow:none; }
+.ending .number {
+  margin:0 0 .8vh;
+  justify-content:center;
+  font-size:clamp(13px,1.04vw,22px);
+}
+.ending .line {
+  font-size:clamp(26px,min(4.12vw,5.1vh),78px);
+  letter-spacing:.09em;
+  text-indent:1.05em;
+  line-height:1.35;
+}
+#story .download {
+  background:var(--ivory);
+  border-radius:3em;
+  padding:.81em 1.75em;
+  margin-top:2.35vh;
+  font-size:clamp(15px,min(1.22vw,2.15vh),23px);
+  letter-spacing:.04em;
+  color:#132e27;
+  font-weight:500;
+  transition:box-shadow .25s;
+}
+.system,#home footer { font-size:clamp(12px,.95vw,16px);color:#b3c7cb; }
+.system { margin-top:1.15vh; }
+#home footer {
+  position:absolute;display:flex;bottom:var(--foot);
+  left:50%;transform:translateX(-50%);gap:1.7em;
+}
+@media (orientation:landscape) and (min-height:691px) and (max-height:860px) {
+  .ending .number { margin-bottom:.6vh; }
+  #story .download { margin-top:1.55vh;padding-block:.65em; }
+  .system { margin-top:.8vh; }
+}
+@media (orientation:landscape) and (min-height:691px) and (max-width:900px) {
+  #home footer { gap:1em;font-size:11px; }
+  #waypoints { gap:.5em; }
+}
+#message { z-index:4; }
+#back,#light { white-space:nowrap; }
+#back svg { width:17px; }
+.viewer-download {
+  margin:0 auto 0 10px;
+  pointer-events:auto;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:0 15px;
+  min-height:42px;
+  border-radius:24px;
+  color:var(--paper);
+  font-size:14px;
+  text-decoration:none;
+  white-space:nowrap;
+  background:var(--glass);
+  border:1px solid var(--line);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+.viewer-download svg { width:17px; height:17px; }
+.identity strong small { font:400 .65em/1.4 var(--book);letter-spacing:.07em; }
+@media (min-width:941px) and (min-height:600px) {
+  #panel:not([data-page='help'],[data-page='light']) { width:min(350px,25vw); }
+  #panel[data-page='help'] {
+    left:var(--side);right:auto;bottom:calc(var(--base) + 56px);
+    width:min(350px,27vw);
+    transform:none;
+    max-height:calc(100% - var(--top) - var(--base) - 116px);
+  }
+  main:has(#panel[data-page='help']:not([hidden])) .controls { visibility:hidden; }
+}
+/* Keep the panel in the left margin when the toolbar and panel together
+   would extend into the perch. Closing it restores the same toolbar. */
+@media (min-width:941px) and (max-width:1199px) and (min-height:600px) {
+  #panel:not([data-page='light']) { left:var(--side);width:27vw;padding-inline:12px; }
+  #panel .links { font-size:13px;gap:10px; }
+  main:has(#panel:not([hidden],[data-page='light'])) .controls { visibility:hidden; }
+}
+@media (max-width:700px) {
+  .viewer-download { min-height:40px;margin-left:6px;gap:4px;font-size:13px;padding:0 10px; }
+  .viewer-download span span { display:none; }
+}
+@media (max-width:440px) {
+  .viewer-download { min-width:40px;padding:0; }
+  .viewer-download span { display:none; }
+}
+@media (max-width:410px) {
+  #light { padding:0 6px; }
+  #light::after { display:none; }
+  html.observing #message {
+    left:calc(50% - 26px);
+    max-width:calc(100% - 2 * var(--side) - 54px);
+    padding:8px 12px;font-size:13px;
+  }
+}
+@media (max-width:379px) {
+  #back svg { display:none; }
+}
+@media (max-width:360px) {
+  #light { font-size:0;gap:0;padding:0; }
+}
+@media (max-width:940px) and (min-height:531px),
+       (min-height:531px) and (max-height:599px) {
+  .identity strong { display:block;font-size:13px; }
+  .identity strong small { font-size:12px; }
+}
+@media (max-width:700px) and (min-height:531px) {
+  #panel { max-height:calc(100% - var(--top) - var(--base) - 130px); }
+}
+/* With horizontal controls, both the bottom bar and the header need room. */
+@media (min-width:701px) and (max-width:940px) and (min-height:531px),
+       (min-width:941px) and (min-height:531px) and (max-height:599px) {
+  #panel:not([data-page='light']) {
+    bottom:calc(var(--base) + 88px);
+    max-height:calc(100% - var(--top) - var(--base) - 148px);
+  }
+}
+@media (max-height:530px) {
+  #panel, #panel[data-page='light'], #panel[data-page='help'] {
+    max-height:calc(100% - var(--top) - 128px);
+  }
+}
+@media (max-width:814px) and (max-height:790px) {
+  main:has(#panel:not([hidden])) .identity { visibility:hidden; }
+}
+@media (max-width:560px) and (max-height:800px) {
+  main:has(#panel:not([hidden])) .corner { visibility:hidden; }
+}
+@media (min-width:701px) and (max-width:940px) and (min-height:531px) {
+  main:has(#panel:is([data-page='light'],[data-page='help']):not([hidden])) .corner { visibility:hidden; }
+}
+html:not(.observing) #message { top:auto;bottom:calc(var(--foot) + 60px);font-size:13px;max-width:85vw; }
+html:not(.observing) body[data-chapter="4"] #message { bottom:auto;top:var(--head); }
+@media (max-width:640px) and (orientation:portrait) {
+  html:not(.observing) body[data-chapter="4"] #message { top:calc(var(--head) + 52px); }
+}
+@media (orientation:portrait) and (max-height:560px) {
+  html:not(.observing) body[data-chapter="4"] #message {
+    top:calc(var(--head) + 46px);padding:2px 12px;font-size:12px;
+  }
+}
+@media (orientation:landscape) and (max-height:420px) {
+  html:not(.observing) #message { bottom:calc(var(--foot) + 50px);padding:5px 12px;font-size:12px; }
+  html:not(.observing) body[data-chapter="4"] #message { left:46%; }
+}
+@media (hover:hover) {
+  #story #enter:hover { background:#fcffe424;border-color:var(--ivory); }
+  #story :is(#film,#next,.offer button,footer a,.quiet-download):hover { color:var(--gold);opacity:1; }
+  .viewer-download:hover { color:var(--leaf);border-color:var(--leaf); }
+  #story .download:hover { box-shadow:0 2px 34px #f6dfaa47; }
+}
+@media (orientation:landscape) and (max-aspect-ratio:13/10) {
+  .verse { left:4.65vw; }
+  .line { font-size:3.72vw; }
+  .offer { gap:1.2em;font-size:clamp(12px,1.53vw,16px); }
+}
+@media (orientation:landscape) and (max-height:690px) {
+  :root { --head:max(env(safe-area-inset-top),2.5vh);--foot:max(env(safe-area-inset-bottom),2vh); }
+  .topline,#transport,.offer { font-size:clamp(12px,1.49vw,14px); }
+  #story #begin { font-size:clamp(18px,2.4vw,24px); }
+  .number { margin-bottom:2.2vh;font-size:clamp(13px,1.5vw,17px); }
+  .note { margin-top:1.5vh;letter-spacing:.055em; }
+  .offer { margin-top:1.5vh;gap:1em; }
+  .ending { width:auto;top:49%;transform:translateY(-50%);left:6vw;text-align:left; }
+  .ending .number { justify-content:flex-start;margin-bottom:1.8vh; }
+  .ending .line { text-indent:0;font-size:min(3.12vw,6.6vh); }
+  #story .download { font-size:14px;margin-top:4vh;padding:.68em 1.38em;min-height:38px; }
+  .system { margin-top:2vh;font-size:11px; }
+  #home footer { bottom:calc(50% - 145px);left:6vw;transform:none;gap:1em;font-size:11px; }
+}
+@media (orientation:portrait) {
+  :root { --edge:max(env(safe-area-inset-left),5.3vw);--head:max(env(safe-area-inset-top),2.65svh); }
+  #story::before {
+    background:linear-gradient(180deg,#04231e9c,rgba(0,25,22,.34) 24%,transparent 47%,transparent 72%,#05161395);
+  }
+  #story #begin { font-size:clamp(21px,4.3vw,28px);gap:.32em; }
+  #story #enter,#story #retry { font-size:clamp(13px,2.2vw,17px);min-height:40px;padding:.45em 1.14em;gap:.65em; }
+  .verse { left:0;top:21.2%;width:100%;text-align:center; }
+  .verse:has(.note) { top:20%; }
+  .note { margin-top:1.25vh;font-size:clamp(12px,2.8vw,16px);letter-spacing:.055em; }
+  .number { justify-content:center;font-size:clamp(14px,min(3.8vw,1.95vh),20px);margin-bottom:1.4vh; }
+  .line { font-size:clamp(22px,min(7.2vw,3.88vh),55px);line-height:1.38; }
+  .line span { text-indent:1em; }
+  .offer { justify-content:center;margin-top:.75vh;gap:1.45em; }
+  .ending { top:59.5%; }
+  .ending .number { margin-bottom:1vh; }
+  .ending .line { font-size:min(7.2vw,4.5vh); }
+  #transport { font-size:clamp(12px,2.8vw,17px); }
+  #story #film { gap:.6em; }
+  #waypoints { gap:0; }
+  #waypoints a { min-width:0;width:clamp(30px,10vw,64px);letter-spacing:.04em; }
+  #waypoints a[aria-current]::after { left:14%;right:14%; }
+  #story #next { display:none; }
+  #home footer { bottom:calc(var(--foot) + 46px); }
+}
+@media (orientation:portrait) and (min-aspect-ratio:3/5) {
+  .verse,.verse:has(.note) { top:18.7%; }
+  .line { font-size:min(4.8vw,3.85vh); }
+  .line span { display:inline;text-indent:0; }
+  .number { margin-bottom:1.1vh; }
+  .offer { margin-top:.15vh; }
+}
+@media (orientation:portrait) and (max-height:660px) {
+  :root { --head:max(6px,env(safe-area-inset-top));--foot:max(1.3vh,env(safe-area-inset-bottom)); }
+  .verse,.verse:has(.note) { top:22%; }
+  .note { font-size:11px;margin-top:4px; }
+  .number { margin-bottom:.85vh;font-size:13px; }
+  .line { font-size:min(4.75vw,3.75vh); }
+  .line span { display:inline; }
+  .offer { margin-top:0;font-size:12px; }
+  #home footer { bottom:calc(var(--foot) + 44px);gap:1em;font-size:11px; }
+  #home footer a { min-height:34px; }
+  .ending { top:58%; }
+  .system { margin-top:.9vh;font-size:11px; }
+  #story .download { min-height:38px;font-size:14px;margin-top:1.5vh;padding:.52em 1.3em; }
+}
+@media (orientation:landscape) and (max-height:420px),
+       (orientation:portrait) and (max-height:485px) {
+  #home footer { display:none; }
+}
+@media (max-width:660px) and (orientation:landscape) {
+  #story #next { display:none; }
+  #waypoints { gap:.3em; }
+  #home footer { gap:1em; }
+  #story .download { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  #story *,#forest { transition:none !important; }
+}
+body:not(.story-on) :is(#stage,#transport,#enter,.offer) {display:none}
+body:not(.story-on) #story { position:static; }
+body:not(.story-on) #story::before { display:none; }
+body:not(.story-on) .chapter {
+  position:relative;
+  min-height:100svh;
+  background-size:cover;
+  background-position:center;
+}
+body:not(.story-on) .chapter::before { content:'';position:absolute;inset:0;background:#06231a58; }
+body:not(.story-on) #home::before { background:#061217b0; }
+body:not(.story-on) .ending { top:50%;transform:translateY(-50%); }
+noscript p { padding:16px;text-align:center;font-size:13px; }
+
 </style>
-<script defer src="app.js?v=972ab42f8a99" data-bundle="habitat.js?v=4f10fbfc9251" id="boot"></script>
+<script defer src="director.js?v=a8cf81f2ffd9" data-bundle="woods.js?v=70a323d4c9eb" id="boot"></script>
 </head>
 <body>
-<canvas id="forest" aria-label="紫喉宝石蜂鸟。点蜂鸟投喂，点花邀请吸蜜，拖动旋转，滚轮或双指缩放。"></canvas>
-<main>
+<div id="stage">
+  <div id="screen">
+    <div id="glass">
+      <div id="world">
+        <div id="posters" aria-hidden="true">
+          <div class="morning"></div><div class="glint"></div><div class="bloom"></div><div class="dusk"></div><div class="moon"></div>
+        </div>
+        <canvas id="forest" aria-label="紫喉宝石蜂鸟。点蜂鸟投喂，点花邀请吸蜜。"></canvas>
+      </div>
+      <div id="desktop" aria-hidden="true">
+        <div class="menubar">
+          <img src="mark.svg" alt=""><b>访达</b><span>文件</span><span>编辑</span><span>显示</span><span>前往</span><span>窗口</span><span>帮助</span>
+          <svg viewBox="0 0 72 16"><path d="M2 5q8-7 16 0M5 8q5-4 10 0M8 11q2-2 4 0"/><rect x="27" y="3" width="18" height="10" rx="2"/><path d="M48 7v2M30 6h12v4H30zM70 14l-4-4"/><circle cx="62" cy="6" r="5"/></svg>
+          <span>周五　22:08</span>
+        </div>
+        <div class="dock"><i></i><i></i><i></i><i></i><i></i><i></i><img src="mark.svg" alt=""><i></i></div>
+      </div>
+    </div>
+    <img id="notebook" src="notebook.svg" alt="" draggable="false">
+  </div>
+</div>
+<div id="story">
+  <div class="topline">
+    <a href="#dawn" id="begin" aria-label="栖羽，回到初遇"><img src="mark.svg" width="44" height="44" alt="">栖羽</a>
+    <a href="https://github.com/annanygy/Perch/releases/download/v1.9.4/Perch-1.9.4-macOS-arm64.zip" class="quiet-download">下载 Mac 版</a>
+    <a href="#play" id="enter"><span>进入观察窗</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <button id="retry" hidden>重试互动</button>
+  </div>
+  <div id="chapters">
+    <section class="chapter" id="dawn">
+      <div class="verse">
+        <p class="number"><span>01</span>初遇</p>
+        <h1 class="line"><span>在你的桌面，</span><span>栖息一只蜂鸟。</span></h1>
+        <p class="note">原生驻留桌面，静栖时更省电</p>
+      </div>
+    </section>
+    <section class="chapter" id="glint">
+      <div class="verse">
+        <p class="number"><span>02</span>微光</p>
+        <h2 class="line"><span>每一片羽毛，</span><span>都回应着光。</span></h2>
+        <p class="note">五种羽色，可在观察窗切换</p>
+      </div>
+    </section>
+    <section class="chapter" id="bloom">
+      <div class="verse">
+        <p class="number"><span>03</span>生息</p>
+        <h2 class="line"><span>即使你不在意，</span><span>它也在生活。</span></h2>
+        <div class="offer">
+          <button id="invite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C5-2 2 6 6 9c-8 2-3 10 2 7-1 8 9 8 8 0 5 3 10-5 2-7 4-3 1-11-6-4Z"/><circle cx="12" cy="12" r="2.6"/></svg>邀它吸蜜</button>
+          <button id="offer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v13m0-6C9 3 2 2 2 8c0 5 6 7 10 6ZM12 14c3-11 10-12 10-6 0 5-6 7-10 6ZM9 3l3 3 3-3M8 17l-2 2m10-2 2 2"/></svg>喂它小虫</button>
+        </div>
+      </div>
+    </section>
+    <section class="chapter" id="dusk">
+      <div class="verse">
+        <p class="number"><span>04</span>暮色</p>
+        <h2 class="line"><span>与你共享，</span><span>昼夜更替。</span></h2>
+        <p class="note">桌面光影，随本地昼夜流转</p>
+      </div>
+    </section>
+    <section class="chapter" id="home">
+      <div class="ending">
+        <p class="number"><span>05</span>陪伴</p>
+        <h2 class="line">让自然，栖于日常。</h2>
+        <a href="https://github.com/annanygy/Perch/releases/download/v1.9.4/Perch-1.9.4-macOS-arm64.zip" class="download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>免费下载 Mac 版</a>
+        <div class="system">Apple 芯片 · macOS 14 或更高版本</div>
+      </div>
+      <footer>
+        <a href="https://github.com/annanygy/Perch" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/annanygy/Perch#安装" target="_blank" rel="noopener">安装说明</a>
+        <a href="licenses.txt" target="_blank" rel="noopener">来源与许可</a>
+      </footer>
+    </section>
+  </div>
+  <div id="transport">
+    <button id="film" aria-pressed="false" aria-label="播放一天" title="从初遇开始播放"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15"/><path class="play" d="M13 10.5 21.5 16 13 21.5Z"/><path class="stop" d="M12 12H20V20H12Z"/></svg><span>播放一天</span></button>
+    <a id="next" href="#glint" aria-label="向下滚动，进入微光"><svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 2v24M5 19l7 7 7-7"/></svg></a>
+    <div id="waypoints" role="navigation" aria-label="章节">
+      <a href="#dawn" aria-current="step">初遇</a>
+      <a href="#glint">微光</a>
+      <a href="#bloom">生息</a>
+      <a href="#dusk">暮色</a>
+      <a href="#home">陪伴</a>
+    </div>
+  </div>
+</div>
+<noscript><p>开启 JavaScript 和 WebGL 2 后可与蜂鸟互动。</p></noscript>
+<main hidden>
   <header>
-    <div class="brand"><img src="mark.svg" width="44" height="44" alt=""><h1>栖羽</h1><i>Perch</i></div>
+    <button data-id="back" id="back" aria-label="返回故事">返回故事</button>
+    <a href="https://github.com/annanygy/Perch/releases/download/v1.9.4/Perch-1.9.4-macOS-arm64.zip" class="viewer-download" aria-label="下载 Mac 版" title="下载 Mac 版">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+      <span>下载<span> Mac 版</span></span>
+    </a>
     <div class="tools">
       <button data-open="light" id="light" aria-label="切换光线"></button>
       <button data-id="pause" aria-label="暂停" title="暂停 (P)"></button>
@@ -691,7 +1238,6 @@ a {
     <strong>紫喉宝石蜂鸟</strong>
     <i lang="la">Lampornis calolaemus</i>
   </div>
-  <div id="message" role="status"></div>
   <div class="controls">
     <div id="hint">轻点蜂鸟投喂 · 拖动旋转 · 滚轮缩放</div>
     <nav aria-label="场景控制">
@@ -714,13 +1260,7 @@ a {
   </section>
 </main>
 <button id="show" data-id="show" aria-label="显示界面" hidden></button>
-<div id="loading" role="status">
-  <img alt="" src="mark.svg" width="56" height="56">
-  <strong>正在载入林间场景</strong>
-  <p>首次打开需要下载约 9 MB</p>
-  <div class="links"><a href="https://github.com/annanygy/Perch">GitHub</a><a href="https://github.com/annanygy/Perch/releases/latest">下载 Mac 版</a><a href="licenses.txt">许可</a></div>
-  <noscript>请启用 JavaScript 和 WebGL 2 来体验实时场景。</noscript>
-</div>
+<div id="message" role="status"></div>
 <template id="help">
   <p>点蜂鸟附近引来小飞虫，点一朵开放的花邀请它吸蜜。花蜜需要时间补充。入夜后它会休息，可以切换到日光再互动。</p>
   <p>拖动旋转，滚轮或双指缩放。按 P 暂停后仍可转动镜头，观察定格的飞羽。</p>
@@ -730,9 +1270,9 @@ a {
     <dt>实景 / 骨骼 / 羽毛 / 吸蜜目标</dt><dd>1　S　V　I</dd>
     <dt>线框 / 头部线框</dt><dd>W　2</dd>
   </dl>
-  <p>设置、投喂和生态记录仅保存在当前浏览器，和桌面版分开。切换到后台时自动暂停。</p>
+  <p>设置、投喂和生态记录仅保存在当前浏览器，和桌面版分开。按 Esc 关闭面板或返回故事。切换到后台时自动暂停。</p>
   <p class="credits">栖羽 1.9.4（构建 39） · ygy<br>基于 Theo Tillberg 的 Feather 和 Three.js。原创软件按 PolyForm Noncommercial 1.0.0 提供。</p>
-  <div class="links"><a href="https://github.com/annanygy/Perch" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/annanygy/Perch/releases/latest" target="_blank" rel="noopener">下载 Mac 版</a><a href="licenses.txt" target="_blank" rel="noopener">来源与许可</a></div>
+  <div class="links"><a href="https://github.com/annanygy/Perch" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/annanygy/Perch/releases/download/v1.9.4/Perch-1.9.4-macOS-arm64.zip" target="_blank" rel="noopener">下载 Mac 版</a><a href="licenses.txt" target="_blank" rel="noopener">来源与许可</a></div>
 </template>
 </body>
 </html>
