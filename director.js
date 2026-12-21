@@ -67,14 +67,126 @@
     const y = mix2((0.01 - 0.055 * narrow) * early + (0.072 - 0.136 * sky + clearance) * close + 0.043 * sky, -0.18 + 0.15 * sky, orbit) * (1 - reveal);
     return { angle, tilt, zoom, x, y, orbit, glint: close * (0.75 + 0.25 * Math.sin(glint * Math.PI)), reserve };
   }
+
+  // Web/Motion/travel.js
+  function travel(t, incoming = 0) {
+    const ramp = 0.12;
+    const start = clamp(incoming, 0, 1.1);
+    const speed = (1 - start * ramp / 2) / (1 - ramp);
+    const x = clamp(t);
+    const area = (v) => ramp * v ** 3 * (1 - v / 2);
+    if (x < ramp) return start * x + (speed - start) * area(x / ramp);
+    if (x > 1 - ramp) return 1 - speed * area((1 - x) / ramp);
+    return speed * (x - ramp / 2) + start * ramp / 2;
+  }
+  function follow(value, speed, target, dt, rate = 28, maxSpeed = 2.2) {
+    const error = value - target;
+    const slope = speed + rate * error;
+    const decay = Math.exp(-rate * dt);
+    const next = target + (error + slope * dt) * decay;
+    if (Math.abs(next - target) < 1e-4 && Math.abs(speed) < 8e-3) return [target, 0];
+    const step = maxSpeed * dt;
+    return [clamp(next, value - step, value + step), clamp((speed - rate * slope * dt) * decay, -maxSpeed, maxSpeed)];
+  }
   function reel(seconds, done, night, reduced) {
-    const go = (from, to) => reduced ? +(seconds >= (from + to) / 2) : ease(clamp((seconds - from) / (to - from)));
-    if (seconds < 10.8) return go(3.2, 7);
-    if (seconds < 14.6) return 1 + go(10.8, 14.6);
+    const leg = (a, b) => reduced ? +(seconds >= (a + b) / 2) : travel((seconds - a) / (b - a));
+    if (seconds < 10.8) return leg(3.2, 7);
+    if (seconds < 14.6) return 1 + leg(10.8, 14.6);
     if (seconds < 24.6 || !done) return 2;
-    if (seconds < 28.4) return 2 + go(24.6, 28.4);
+    if (seconds < 28.4) return 2 + leg(24.6, 28.4);
     if (seconds < 33.4 || !night) return 3;
-    return 3 + go(33.4, 39);
+    return 3 + leg(33.4, 39);
+  }
+  function reflection(start, p, now) {
+    if (p <= 0.1 || p >= 1.91) return null;
+    return start === null && p >= 0.65 && p <= 1.55 ? now : start;
+  }
+  var mix3 = (a, b, t) => a + (b - a) * t;
+  function freeView(state) {
+    const { angle, tilt, zoom } = state;
+    return { angle, tilt, zoom, x: 0, y: 0, orbit: 0, glint: 0, reserve: false };
+  }
+  function blend(from, to, t) {
+    if (t >= 1) return to;
+    const delta2 = to.angle - from.angle;
+    const angle = from.angle + Math.atan2(Math.sin(delta2), Math.cos(delta2)) * t;
+    const zoom = from.zoom * (to.zoom / from.zoom) ** t;
+    const out = { angle, zoom, reserve: true };
+    for (const k of ["tilt", "x", "y", "orbit", "glint"]) out[k] = mix3(from[k], to[k], t);
+    return out;
+  }
+  function transition(from, pull, framing2) {
+    return {
+      from,
+      pull,
+      framing: framing2,
+      elapsed: 0,
+      duration: 0.82 + 0.36 * pull,
+      manual: false,
+      advance(dt, reduced) {
+        this.elapsed += dt;
+        return reduced ? 1 : smooth(this.elapsed, 0, this.duration);
+      }
+    };
+  }
+
+  // Web/Direct/path.js
+  function flowerOrbit() {
+    let phase = 0, speed = 0;
+    return {
+      get moving() {
+        return speed !== 0;
+      },
+      reset() {
+        phase = speed = 0;
+      },
+      sample(progress, dt) {
+        const nearest = progress + Math.round(phase - progress);
+        [phase, speed] = follow(phase, speed, nearest, dt, 18, 0.245);
+        phase -= Math.floor(phase);
+        return phase;
+      }
+    };
+  }
+  var keys = ["angle", "tilt", "zoom", "orbit", "glint", "x", "y", "pull"];
+  var delta = (key, a, b) => key === "angle" ? Math.atan2(Math.sin(b - a), Math.cos(b - a)) : key === "zoom" ? Math.log(b / a) : b - a;
+  function velocity(from, to, dt) {
+    if (!from || !dt) return null;
+    const v = {};
+    for (const k of keys) v[k] = delta(k, from[k], to[k]) / dt;
+    return v;
+  }
+  function passage(from, rate, chapter, alpha, end) {
+    const duration = 1.04 + 0.085 * Math.abs(end - chapter) + 0.16 * Math.max(from.pull, +(end === 4));
+    let elapsed = 0;
+    return {
+      end,
+      chapter,
+      alpha,
+      get progress() {
+        return clamp(elapsed / duration);
+      },
+      advance(dt, reduced) {
+        elapsed = reduced ? duration : elapsed + dt;
+      },
+      pose(to) {
+        const t = this.progress;
+        if (t === 1) return to;
+        const k = smooth(t, 0, 1);
+        const point = blend(from, to, k);
+        point.pull = mix3(from.pull, to.pull, k);
+        if (rate) {
+          const carry = duration * t * (1 - t) ** 2 * Math.exp(-9 * t);
+          for (const key of keys) {
+            const slip = clamp(rate[key], -1.6, 1.6) * carry;
+            if (key === "zoom") point.zoom *= Math.exp(slip);
+            else point[key] += slip;
+          }
+          for (const key of ["pull", "glint", "orbit"]) point[key] = clamp(point[key]);
+        }
+        return point;
+      }
+    };
   }
 
   // Web/Storyboard/flight.js
@@ -203,7 +315,7 @@
     };
   }
 
-  // Web/Storyboard/director.js
+  // Web/Direct/director.js
   var $ = (selector) => document.querySelector(selector);
   var fade = (el, alpha) => {
     el.style.opacity = alpha;
@@ -223,12 +335,16 @@
     const reduced = () => prefs2.subtle || media.matches;
     const distance2 = () => Math.max(1, root.scrollHeight - innerHeight);
     const flight = flightSequence();
+    const orbitPath = flowerOrbit();
     const visitors = visitorOffers(toast2);
     let api2, viewing = false, raf = 0, timer = 0, previous = 0, lastTouch = -Infinity;
     let width, height, extent, target = 0, p = 0, active = -1, pull = -1, wide = 0;
     let playing = false, seconds = 0, started = false, movement = null;
     let arrived = 0, morning = 0, close = null, sunset = null, night = null, branch = null;
     let lastStep = -1, lastLens, saved = 0, visited = false;
+    let speed = 0, wideSpeed = 0, bridge = null, lastFraming = prefs2.framing;
+    let desiredPull = 0, lastPose, rate;
+    const viewer = $("main");
     function reveal(t) {
       if (t === pull) return;
       pull = t;
@@ -244,11 +360,14 @@
       metal.style.opacity = smooth(t, 0, 0.12);
       dock.style.opacity = smooth(t, 0.44, 0.91);
     }
-    function paint() {
-      const i = Math.round(p);
+    const pullAt = (position) => reduced() ? +(Math.round(position) === 4) : smooth(position, 3.055, 3.965);
+    function paint(out = pullAt(p)) {
+      const phase = movement?.progress ?? 1;
+      const dest = Math.round(p);
+      const i = phase < 0.42 ? movement.chapter : dest;
       story2.toggleAttribute("data-still", reduced());
-      const out = reduced() ? +(i === 4) : smooth(p, 3.055, 3.965);
-      reveal(out);
+      desiredPull = out;
+      if (!bridge) reveal(out);
       if (active !== i) {
         if (active === 2) visitors.clear();
         active = i;
@@ -260,13 +379,20 @@
         next.ariaLabel = i === 4 ? "回到初遇" : "进入" + to.textContent;
       }
       story2.style.setProperty("--shade", 1 - smooth(out, 0.05, 0.7));
-      const weight = 1 - smooth(Math.abs(p - i), 0.19, 0.485);
+      const weight = 1 - smooth(Math.abs(p - dest), 0.19, 0.485);
+      const incoming = smooth(phase, 0.44, 0.87);
+      const outgoing = 1 - smooth(phase, 0, 0.4);
       chapters.forEach((ch, j) => {
-        fade(ch, j === 4 ? smooth(out, 0.74, 1) : j === i ? weight : 0);
+        let opacity = j === 4 ? smooth(out, 0.74, 1) : j === dest ? weight : 0;
+        if (movement) {
+          const old = movement.alpha[j];
+          opacity = j === dest && old > 0 ? mix3(old, opacity, smooth(phase, 0, 0.6)) : old * outgoing + opacity * incoming;
+        }
+        fade(ch, opacity);
         if (j && !document.body.classList.contains("ready"))
           stills[j].style.opacity = smooth(p, j - 0.7, j - 0.25);
       });
-      fade(next, 1 - smooth(p, 3, 3.38));
+      fade(next, 1 - smooth(out, 0, 0.3));
     }
     function sky(pos) {
       return pos < 0.58 ? "dawn" : pos < 2.51 ? "day" : pos < 2.95 ? "dusk" : "night";
@@ -289,7 +415,6 @@
       film.querySelector("span").textContent = title;
     }
     function stop() {
-      movement = null;
       if (playing) {
         playing = false;
         label2();
@@ -303,8 +428,20 @@
     function go(page) {
       stop();
       const end = clamp(page, 0, 4);
-      if (reduced()) seek(end);
-      else movement = { from: p, end, time: 0, length: 0.93 + 0.48 * Math.abs(end - p) };
+      if (movement?.end === end && p === end && !bridge) return;
+      const from = lastLens && { ...lastLens, pull: Math.max(0, pull) };
+      const alpha = chapters.map((ch) => Number(ch.style.opacity));
+      const instant = reduced() || !from || !movement && !bridge && p === end;
+      movement = instant ? null : passage(from, rate, active, alpha, end);
+      if (bridge) {
+        bridge = null;
+        frameTo(framing(width / height));
+      }
+      if (end !== 2 || !visited) orbitPath.reset();
+      speed = 0;
+      seek(end);
+      p = end;
+      if (instant) paint();
       request();
     }
     function play() {
@@ -314,11 +451,15 @@
       }
       resume();
       movement = null;
+      speed = 0;
+      bridge = null;
       seconds = 0;
       visited = false;
       lastStep = -1;
       close = sunset = night = branch = null;
       flight.reset();
+      orbitPath.reset();
+      rate = lastPose = null;
       playing = started = true;
       morning = api2?.info().t ?? 0;
       label2();
@@ -349,18 +490,55 @@
         }
         flight.update(api2, s, !visitors.waiting && s.t - lastTouch > 1.6, reduced());
       }
-      if (p < 0.65 || p > 1.55) close = null;
-      else if (close === null) close = s.t;
+      close = reflection(close, p, s.t);
       if (p <= 1.63 || p >= 2.34) branch = null;
       else if (branch === null) branch = s.t;
       lighting(s);
     }
+    function frameTo(value) {
+      if (value === lastFraming) return;
+      api2.set({ framing: value });
+      lastFraming = value;
+    }
+    function aim(shot) {
+      if (!lastLens || Object.keys(shot).some((k) => shot[k] !== lastLens[k])) {
+        api2.compose(shot);
+        lastLens = shot;
+      }
+    }
+    function cross(shot, dt) {
+      const t = bridge.advance(dt, reduced());
+      const dest = viewing ? prefs2.framing : framing(width / height);
+      frameTo(t === 1 ? dest : mix3(bridge.framing, dest, t));
+      const end = viewing ? 0 : desiredPull;
+      reveal(t === 1 ? end : mix3(bridge.pull, end, t));
+      const composed = blend(bridge.from, shot, t);
+      if (viewing && bridge.manual) {
+        composed.angle = shot.angle;
+        composed.zoom = shot.zoom;
+        composed.tilt = shot.tilt;
+      }
+      if (t === 1) {
+        if (viewing) {
+          api2.compose(null);
+          if (!bridge.manual) api2.orbit(0, 0, 0);
+          lastLens = null;
+        } else aim(shot);
+        bridge = null;
+      } else aim(composed);
+    }
     function update(now) {
       raf = 0;
-      if (viewing || document.hidden) return;
-      const dt = previous ? clamp((now - previous) / 1e3, 0, 0.085) : 0;
+      if (document.hidden || viewing && !bridge) return;
+      const dt = previous ? clamp((now - previous) / 1e3, 0, 0.05) : 0;
       previous = now;
       const s = api2?.info();
+      if (viewing) {
+        cross(freeView(bridge.manual ? s : { angle: prefs2.rear ? -Math.PI : 0, tilt: 0, zoom: 1 }), dt);
+        if (bridge) request();
+        return;
+      }
+      const before = p;
       if (playing && s && !s.paused) {
         const step = lastStep < 0 ? 0 : clamp(s.t - lastStep, 0, 0.24);
         const time = seconds + step;
@@ -368,43 +546,66 @@
         else if ((night === null || s.t - night < 3.6) && time > 33.4) seconds = 33.4;
         else seconds = time;
         seek(reel(seconds, flight.done, night !== null, reduced()));
+        p = target;
         if (seconds >= 39) stop();
-      } else if (movement) {
-        movement.time += dt;
-        const m = movement;
-        seek(m.from + (m.end - m.from) * smooth(m.time, 0, m.length));
-        if (m.time >= m.length) movement = null;
+      } else if (reduced()) {
+        p = Math.round(target);
+      } else if (p !== target || speed) {
+        ;
+        [p, speed] = follow(p, speed, target, dt);
+        p = clamp(p, 0, 4);
       }
+      if (playing) speed = dt ? (p - before) / dt : 0;
+      else if (p === target || reduced()) speed = 0;
       if (s) lastStep = s.t;
-      const soften = (v, g, rate) => reduced() || Math.abs(g - v) < 28e-5 ? g : v + (g - v) * (1 - Math.exp(-dt * rate));
-      const before = p;
-      p = reduced() ? Math.round(target) : playing || movement ? target : soften(p, target, 13);
-      if (before !== p || pull < 0) paint();
+      const redrawing = movement || before !== p || pull < 0;
+      if (movement) {
+        movement.advance(dt, reduced());
+        if (movement.progress === 1) movement = null;
+      }
+      if (redrawing && !movement) paint();
       let ongoing = false;
       if (s) {
         act(s);
         const moving = +["hover", "sip", "retreat", "flight", "away", "hop"].includes(s.behaviour);
-        wide = soften(wide, moving, moving ? 10 : 3);
+        if (reduced()) {
+          wide = moving;
+          wideSpeed = 0;
+        } else if (wide !== moving || wideSpeed) {
+          ;
+          [wide, wideSpeed] = follow(wide, wideSpeed, moving, dt, moving ? 16 : 7, 5);
+          wide = clamp(wide);
+        }
         const dawn = s.t - morning, light = close === null ? 0 : s.t - close;
         const reserve = visitors.waiting || !reduced() && (playing || p < 0.55 && dawn < 6 || close !== null && light < 6 || branch !== null && (s.t - branch < 3 || atBranch() && flight.running));
+        const phase = orbitPath.sample(visited ? flight.progress : 0, dt);
         const shot = lens(p, width / height, {
           dawn,
           light,
           wide,
-          flight: flight.progress,
+          flight: phase,
           reduced: reduced(),
           reserve
         });
-        if (!lastLens || Object.keys(shot).some((k) => shot[k] !== lastLens[k])) {
-          api2.compose(shot);
-          lastLens = shot;
-        }
-        ongoing = !s.paused && (visitors.waiting || !reduced() && (wide !== moving || dawn < 5.1 && p < 0.9 || close !== null && light < 4.5 || p > 1.8 && p < 2.2 && flight.running));
+        if (bridge) cross(shot, dt);
+        else if (movement) {
+          const pose = movement.pose({ ...shot, pull: pullAt(p) });
+          paint(pose.pull);
+          aim(pose);
+        } else aim(shot);
+        const visible = { ...lastLens, pull };
+        rate = velocity(lastPose, visible, dt);
+        lastPose = visible;
+        ongoing = !s.paused && (visitors.waiting || !reduced() && (wide !== moving || orbitPath.moving || dawn < 5.1 && p < 0.9 || close !== null && light < 4.5 || p > 1.8 && p < 2.2 && flight.running));
       } else if (window.initial && location.hash !== "#play") Object.assign(window.initial, initial());
-      if (movement || playing && s && !s.paused || ongoing || !reduced() && p !== target) request();
+      if (bridge || movement || playing && s && !s.paused || ongoing || !reduced() && p !== target) request();
+      else {
+        previous = 0;
+        rate = null;
+      }
     }
     function request() {
-      if (!raf && !viewing && !document.hidden) raf = requestAnimationFrame(update);
+      if (!raf && (!viewing || bridge) && !document.hidden) raf = requestAnimationFrame(update);
     }
     function initial() {
       const light = target >= 2.95 && target < 3.16 ? "dusk" : sky(target);
@@ -427,9 +628,55 @@
       extent = distance2();
       seek(target);
       pull = -1;
-      lastLens = null;
-      api2?.set({ framing: framing(width / height) });
+      if (api2 && !bridge) frameTo(framing(width / height));
       request();
+    }
+    function orbit(x, y, z) {
+      if (!bridge || !viewing) return api2.orbit(x, y, z);
+      bridge.manual = true;
+      api2.compose(null);
+      api2.orbit(x, y, z);
+      const { angle, tilt, zoom } = api2.info();
+      lastLens = { ...lastLens, angle, tilt, zoom };
+      api2.compose(lastLens);
+    }
+    function switchMode(toViewer) {
+      const state = api2.info();
+      const current = { ...freeView(state), ...lastLens, angle: state.angle, tilt: state.tilt, zoom: state.zoom };
+      const direct = toViewer && !lastLens && !document.body.classList.contains("ready");
+      const fromFrame = viewing && !bridge ? prefs2.framing : lastFraming;
+      const laptop = Math.max(0, pull);
+      bridge = reduced() || direct ? null : transition(current, laptop, fromFrame);
+      if (bridge && !toViewer) bridge.duration = 0.82 + 0.36 * Math.max(laptop, desiredPull);
+      previous = 0;
+      speed = 0;
+      viewing = toViewer;
+      root.classList.toggle("observing", viewing);
+      const incoming = viewing ? viewer : story2;
+      const outgoing = viewing ? story2 : viewer;
+      for (const node of [incoming, outgoing]) {
+        for (const anim of node.getAnimations()) anim.cancel();
+      }
+      incoming.hidden = incoming.inert = false;
+      outgoing.inert = true;
+      if (!bridge) outgoing.hidden = true;
+      else {
+        outgoing.hidden = false;
+        const fade2 = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 165, easing: "ease-out", fill: "forwards" });
+        fade2.onfinish = () => {
+          if (outgoing.inert) outgoing.hidden = true;
+          fade2.cancel();
+        };
+        incoming.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 330, delay: 120, easing: "ease-out", fill: "backwards" });
+      }
+      if (state.rear !== (viewing && prefs2.rear)) {
+        api2.set({ rear: viewing && prefs2.rear });
+        api2.orbit(0, 0, 0);
+      }
+      if (bridge) {
+        aim(current);
+        request();
+      }
     }
     const anchor = links.findIndex((link) => link.hash === location.hash);
     if (anchor >= 0) history.scrollRestoration = "manual";
@@ -475,6 +722,7 @@
       if (!document.hidden) request();
     });
     return {
+      orbit,
       get viewing() {
         return viewing;
       },
@@ -483,6 +731,7 @@
       },
       attach(scene, direct) {
         api2 = scene;
+        lastFraming = direct ? prefs2.framing : framing(width / height);
         morning = api2.info().t;
         if (!direct) request();
         timer = setInterval(request, 150);
@@ -492,6 +741,7 @@
         visitors.clear();
         stop();
         api2 = null;
+        movement = bridge = null;
         film.hidden = true;
         paint();
       },
@@ -512,25 +762,20 @@
         stop();
         visitors.clear();
         saved = target;
-        viewing = true;
-        cancelAnimationFrame(raf);
-        raf = 0;
-        story2.hidden = true;
-        root.classList.add("observing");
-        reveal(0);
-        api2.compose(null);
-        api2.set({ framing: prefs2.framing, rear: prefs2.rear, study: study2 });
+        movement = lastPose = rate = null;
+        switchMode(true);
+        api2.set({ study: study2 });
+        if (!bridge) {
+          reveal(0);
+          api2.compose(null);
+          lastLens = null;
+          frameTo(prefs2.framing);
+        }
       },
       exit() {
-        root.classList.remove("observing");
-        story2.hidden = false;
-        viewing = false;
-        if (api2) {
-          api2.set({ rear: false, study: "scene" });
-          if (prefs2.rear) api2.orbit(0, 0, 0);
-          api2.input(-1, -1, false);
-        }
-        previous = 0;
+        switchMode(false);
+        api2.set({ study: "scene" });
+        api2.input(-1, -1, false);
         target = p = saved;
         resize();
         paint();
@@ -938,7 +1183,7 @@
       syncPause();
     },
     home() {
-      api.orbit(0, 0, 0);
+      story.orbit(0, 0, 0);
       toast("镜头已复位");
     },
     rear() {
@@ -1046,12 +1291,12 @@
       const before = distance();
       fingers.set(e.pointerId, e);
       const after = distance();
-      if (before && after) api.orbit(0, 0, Math.log(after / before));
+      if (before && after) story.orbit(0, 0, Math.log(after / before));
     } else if (fingers.size === 1) {
       const x = e.clientX - last.clientX, y = e.clientY - last.clientY;
       if (!moved && Math.hypot(x, y) < 5) return;
       moved = true;
-      api.orbit(x / innerWidth, y / innerHeight, 0);
+      story.orbit(x / innerWidth, y / innerHeight, 0);
       fingers.set(e.pointerId, e);
     }
   };
@@ -1074,7 +1319,7 @@
       if (!api || failed || !story.viewing) return;
       e.preventDefault();
       const factor = e.deltaMode === 1 ? 0.04 : e.ctrlKey ? 0.01 : 15e-4;
-      if (e.deltaY) api.orbit(0, 0, Math.min(0.4, Math.max(-0.4, -e.deltaY * factor)));
+      if (e.deltaY) story.orbit(0, 0, Math.min(0.4, Math.max(-0.4, -e.deltaY * factor)));
     },
     { passive: false }
   );
